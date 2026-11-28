@@ -8,15 +8,15 @@ import net.minecraft.world.level.Level;
 public class ItemBurntWing extends AbstractItemWarpWing {
 
 	public ItemBurntWing(Properties props) {
-		super(props.setNoRepair().stacksTo(1));
+		super(props.setNoCombineRepair().stacksTo(1));
 	}
 	
 	@Override
 	public ItemStack finishUsingItem(ItemStack item, Level world, LivingEntity user) {
 		super.finishUsingItem(item, world, user);
 		
-		if (!world.isClientSide) {
-			user.onEquippedItemBroken(this, LivingEntity.getSlotForHand(user.getUsedItemHand()));
+		if (!world.isClientSide()) {
+			user.onEquippedItemBroken(item, user.getUsedItemHand().asEquipmentSlot());
 		}
 		
 		return ItemStack.EMPTY;

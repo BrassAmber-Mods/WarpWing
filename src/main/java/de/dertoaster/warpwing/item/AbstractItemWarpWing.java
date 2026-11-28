@@ -1,6 +1,9 @@
 package de.dertoaster.warpwing.item;
 
+import java.util.Set;
+
 import org.apache.commons.lang3.RandomUtils;
+import org.apache.commons.lang3.tuple.Pair;
 
 import de.dertoaster.warpwing.config.WarpWingModConfigHolder;
 import de.dertoaster.warpwing.init.WWSounds;
@@ -13,14 +16,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
 public abstract class AbstractItemWarpWing extends ItemLore {
@@ -37,8 +39,8 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 	}
 
 	@Override
-	public UseAnim getUseAnimation(ItemStack p_77661_1_) {
-		return UseAnim.BOW;
+	public ItemUseAnimation getUseAnimation(ItemStack p_77661_1_) {
+		return ItemUseAnimation.BOW;
 	}
 	
 	@Override
@@ -46,25 +48,17 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 		return WarpWingModConfigHolder.CONFIG.wwUseDuration.get();
 	}
 
-	@Override
-	public boolean isEnchantable(ItemStack p_77616_1_) {
-		return false;
-	}
-
-	@Override
-	public boolean isRepairable(ItemStack stack) {
-		return false;
-	}
-	
 	protected void performTeleport(ServerPlayer player, ServerLevel respawnDimension, BlockPos respawnPosition) {
-		player.teleportTo(respawnDimension, respawnPosition.getX(), respawnPosition.getY(), respawnPosition.getZ(), player.getRespawnAngle(), 0);
+		ServerPlayer.RespawnConfig respawnConfig = player.getRespawnConfig();
+		float respawnAngle = respawnConfig == null ? 0 : respawnConfig.respawnData().yaw();
+		player.teleportTo(respawnDimension, respawnPosition.getX(), respawnPosition.getY(), respawnPosition.getZ(), Set.of(), respawnAngle, 0, true);
 		player.sendSystemMessage(Component.translatable("item." + this.getRegistryName().getNamespace() + "." + this.getRegistryName().getPath() + ".teleporting"));
 		final Holder<SoundEvent> soundHolder = Holder.direct(WWSounds.ITEM_WARP_WING_WOOSH.get());
 		player.connection.send(new ClientboundSoundPacket(soundHolder, SoundSource.PLAYERS, (double) respawnPosition.getX(), (double) respawnPosition.getY(), (double) respawnPosition.getZ(), 1.0F, 1.0F, player.getRandom().nextLong()));
 	}
 	
-	protected Tuple<BlockPos, ServerLevel> getRespawnPosition(ServerPlayer player, ServerLevel respawnDimension) {
-		if (WarpWingModConfigHolder.CONFIG.wwEnderDimensions.get().contains(player.level().dimensionType().effectsLocation().toString())) {
+	protected Pair<BlockPos, ServerLevel> getRespawnPosition(ServerPlayer player, ServerLevel respawnDimension) {
+		if (WarpWingModConfigHolder.CONFIG.wwEnderDimensions.get().contains(player.level().dimensionTypeRegistration().getRegisteredName())) {
 			int dMin = WarpWingModConfigHolder.CONFIG.wwRandomTPMinDistance.get();
 			int dMax = WarpWingModConfigHolder.CONFIG.wwRandomTPMaxDistance.get();
 			
@@ -74,22 +68,22 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 			int distX = RandomUtils.nextInt(dMin, dMax);
 			int distZ = RandomUtils.nextInt(dMin, dMax);
 			
-			respawnDimension = player.serverLevel();
-			int y = respawnDimension.getLogicalHeight();
+			respawnDimension = player.level();
+			int y = respawnDimension.dimensionType().logicalHeight();
 			BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos(player.getBlockX() + distX, y, player.getBlockZ() + distZ);
-			while (mutable.getY() >= respawnDimension.getMinBuildHeight()) {
+			while (mutable.getY() >= respawnDimension.getMinY()) {
 				if (!respawnDimension.isEmptyBlock(mutable.below())) {
 					break;
 				}
 				mutable = mutable.move(Direction.DOWN);
 			}
-			return new Tuple<>(mutable.above(), respawnDimension);
+			return Pair.of(mutable.above(), respawnDimension);
 		}
-		BlockPos respawnPosition = player.getRespawnPosition();
-		if (respawnPosition == null) {
-			respawnPosition = respawnDimension.getLevelData().getSpawnPos();
-		}
-		return new Tuple<>(respawnPosition, respawnDimension);
+		ServerPlayer.RespawnConfig respawnConfig = player.getRespawnConfig();
+		BlockPos respawnPosition = respawnConfig == null
+				? respawnDimension.getLevelData().getRespawnData().pos()
+				: respawnConfig.respawnData().pos();
+		return Pair.of(respawnPosition, respawnDimension);
 	}
 
 	protected boolean canTeleport() {
@@ -103,23 +97,24 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 		}
 		if (user instanceof ServerPlayer) {
 			ServerPlayer player = (ServerPlayer) user;
-			ServerLevel respawnDimension = world.getServer().getLevel(player.getRespawnDimension());
-			Tuple<BlockPos, ServerLevel> respawnPosition = this.getRespawnPosition(player, respawnDimension);
-			if (respawnPosition != null) {
-				item.hurtAndBreak(1, user, LivingEntity.getSlotForHand(user.getUsedItemHand()));
-				this.performTeleport(player, respawnPosition.getB(), respawnPosition.getA());
+			ServerLevel respawnDimension = player.level().getServer().getLevel(ServerPlayer.RespawnConfig.getDimensionOrDefault(player.getRespawnConfig()));
+			if (respawnDimension == null) {
+				return item;
 			}
-		} /*else if(world.isClientSide) { 
-			world.playLocalSound(user.getX(), user.getY(), user.getZ(), WWSounds.ITEM_WARP_WING_WOOSH, SoundCategory.AMBIENT, 10.0F, 1.0F, false);
-		}*/
+			Pair<BlockPos, ServerLevel> respawnPosition = this.getRespawnPosition(player, respawnDimension);
+			if (respawnPosition != null) {
+				item.hurtAndBreak(1, user, user.getUsedItemHand().asEquipmentSlot());
+				this.performTeleport(player, respawnPosition.getRight(), respawnPosition.getLeft());
+			}
+		}
 		
 		return item;
 	}
 	
-	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
-		ItemStack itemstack = player.getItemInHand(hand);
+	@Override
+	public InteractionResult use(Level world, Player player, InteractionHand hand) {
 		player.startUsingItem(hand);
-		return InteractionResultHolder.consume(itemstack);
+		return InteractionResult.CONSUME;
 	}
 	
 	protected abstract ItemStack createReplacement(final ItemStack original);

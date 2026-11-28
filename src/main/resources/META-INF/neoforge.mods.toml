@@ -1,12 +1,10 @@
-modLoader="javafml"
-loaderVersion="[4,)"
 license="All rights reserved"
 
 [[mods]]
 modId="warpwing"
 version="${file.jarVersion}"
 displayName="Warp Wing"
-logoFile="logo.png"
+iconFile="logo.png"
 credits="DerToaster98 - Coding, BrassGeo - Textures & Assets"
 authors="DerToaster98"
 description='''
@@ -16,13 +14,13 @@ Reimagining the original crystal wing from yogbox. This mod commissioned by Bras
 [[dependencies.warpwing]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.265,21.2)"
+versionRange="[26.3.0.101,26.4)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.warpwing]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1,1.21.2)"
+versionRange="[26.3,26.4)"
 ordering="NONE"
 side="BOTH"

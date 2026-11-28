@@ -6,15 +6,9 @@
     "   "
   ],
   "key": {
-    "g": {
-      "tag": "c:ingots/gold"
-    },
-    "e": {
-      "tag": "c:ender_pearls"
-    },
-    "f": {
-      "tag": "c:feathers"
-    }
+    "g": "#c:ingots/gold",
+    "e": "#c:ender_pearls",
+    "f": "#c:feathers"
   },
   "result": {
     "count": 1,

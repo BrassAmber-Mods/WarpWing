@@ -17,8 +17,8 @@ public class WarpWingModConfigHolder {
 		private static final int defaultUseDuration = 40;
 		private static final int defaultMinRTPDistance = 32;
 		private static final int defaultMaxRTPDistance = 128;
-		private static final List<String> defaultHotDimensions = List.of(BuiltinDimensionTypes.NETHER_EFFECTS.toString());
-		private static final List<String> defaultEnderDimensions = List.of(BuiltinDimensionTypes.END_EFFECTS.toString());
+		private static final List<String> defaultHotDimensions = List.of(BuiltinDimensionTypes.NETHER.identifier().toString());
+		private static final List<String> defaultEnderDimensions = List.of(BuiltinDimensionTypes.END.identifier().toString());
 		
 		public final ConfigValue<Integer> wwDurability;
 		public final ConfigValue<Integer> wwUseDuration;
@@ -48,11 +48,11 @@ public class WarpWingModConfigHolder {
 					.defineInRange("randomTPMaxDistance", defaultMaxRTPDistance, 0, Integer.MAX_VALUE);
 			
 			this.wwHotDimensions = builder
-					.comment("Dimensions in which the wing will burn")
+					.comment("Dimension type IDs in which the wing will burn")
 					.defineList("hotDimensions", () -> defaultHotDimensions, Predicates.alwaysTrue());
 			
 			this.wwEnderDimensions = builder
-					.comment("Dimensions in which the wing will teleport to a random place")
+					.comment("Dimension type IDs in which the wing will teleport to a random place")
 					.defineList("enderDimensions", () -> defaultEnderDimensions, Predicates.alwaysTrue());
 			
 			builder.pop();

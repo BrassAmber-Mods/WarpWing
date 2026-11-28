@@ -5,11 +5,13 @@ import de.dertoaster.warpwing.init.WWItems;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -21,11 +23,8 @@ public class ItemWarpWing extends AbstractItemWarpWing {
 	}
 	
 	@Override
-	public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
-		super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
-		if (pLevel.isClientSide) {
-			return;
-		}
+	public void inventoryTick(ItemStack pStack, ServerLevel pLevel, Entity pEntity, EquipmentSlot slot) {
+		super.inventoryTick(pStack, pLevel, pEntity, slot);
 		
 		this.igniteWing(pStack, pLevel, pEntity);
 	}
@@ -35,7 +34,7 @@ public class ItemWarpWing extends AbstractItemWarpWing {
 			return;
 		}
 		// If in a hot dimension, BURN!!!
-		if (pEntity instanceof Player p && WarpWingModConfigHolder.CONFIG.wwHotDimensions.get().contains(pLevel.dimensionType().effectsLocation().toString())) {
+		if (pEntity instanceof Player p && WarpWingModConfigHolder.CONFIG.wwHotDimensions.get().contains(pLevel.dimensionTypeRegistration().getRegisteredName())) {
 			this.replaceWings(p, p.getInventory());
 		}
 	}

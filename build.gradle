@@ -8,7 +8,7 @@ plugins {
 version = "$mcVersion-$modVersion"
 group = 'de.dertoaster.warpwing'
 base.archivesName = modName
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = neoForgeVersion
@@ -22,7 +22,7 @@ neoForge {
             gameDirectory = file('run/server')
         }
         data {
-            data()
+            clientData()
             gameDirectory = file('run/data')
             programArguments.addAll '--mod', 'warpwing', '--all', '--output', file('src/generated/resources/').absolutePath, '--existing', file('src/main/resources/').absolutePath
         }

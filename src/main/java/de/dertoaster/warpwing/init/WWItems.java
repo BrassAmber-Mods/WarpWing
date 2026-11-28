@@ -5,48 +5,36 @@ import de.dertoaster.warpwing.config.WarpWingModConfigHolder;
 import de.dertoaster.warpwing.item.ItemBurningWing;
 import de.dertoaster.warpwing.item.ItemBurntWing;
 import de.dertoaster.warpwing.item.ItemWarpWing;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class WWItems {
 
-	public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, WarpWingMod.MODID);
+	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(WarpWingMod.MODID);
 	// Configs load after registration; getMaxDamage supplies the configured durability.
-	
-	//formatter:off
-	public static final DeferredHolder<Item, Item> ITEM_WARP_WING = ITEMS.register(
-		"warp_wing", () -> new ItemWarpWing(
-			new Properties()
+
+	public static final DeferredItem<ItemWarpWing> ITEM_WARP_WING = ITEMS.registerItem(
+		"warp_wing", ItemWarpWing::new, () -> new Properties()
 			.stacksTo(1)
-			.setNoRepair()
+			.setNoCombineRepair()
 			.durability(WarpWingModConfigHolder.CONFIG.wwDurability.getDefault())
 			.rarity(Rarity.RARE)
-		)
 	);
-	
-	public static final DeferredHolder<Item, Item> ITEM_BURNING_WING = ITEMS.register(
-		"burning_wing", () -> new ItemBurningWing(
-			new Properties()
+
+	public static final DeferredItem<ItemBurningWing> ITEM_BURNING_WING = ITEMS.registerItem(
+		"burning_wing", ItemBurningWing::new, () -> new Properties()
 			.stacksTo(1)
-			.setNoRepair()
+			.setNoCombineRepair()
 			.durability(WarpWingModConfigHolder.CONFIG.wwDurability.getDefault())
 			.rarity(Rarity.EPIC)
-		)
 	);
-	
-	public static final DeferredHolder<Item, Item> ITEM_BURNT_WING = ITEMS.register(
-		"burnt_wing", () -> new ItemBurntWing(
-			new Properties()
+
+	public static final DeferredItem<ItemBurntWing> ITEM_BURNT_WING = ITEMS.registerItem(
+		"burnt_wing", ItemBurntWing::new, () -> new Properties()
 			.stacksTo(1)
-			.setNoRepair()
+			.setNoCombineRepair()
 			.rarity(Rarity.COMMON)
-		)
 	);
-	//formatter:on
-	
-	
 }

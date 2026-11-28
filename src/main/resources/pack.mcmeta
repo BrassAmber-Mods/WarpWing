@@ -1,6 +1,5 @@
 {
-    "pack": {
-        "description": "warp-wing mod resources",
-        "pack_format": 34
-    }
+  "pack": {
+    "description": "warp-wing mod resources"
+  }
 }
