@@ -31,6 +31,9 @@ public class ItemBurningWing extends AbstractItemWarpWing {
 	@Override
 	public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
 		super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
+		if (pLevel.isClientSide) {
+			return;
+		}
 		
 		if ((pEntity.isInWater() || (pEntity.wasOnFire && !pEntity.isOnFire())) && pEntity instanceof ServerPlayer p) {
 			this.replaceWings(p, p.getInventory());
@@ -62,12 +65,12 @@ public class ItemBurningWing extends AbstractItemWarpWing {
 	protected void burnDownWing(ItemStack pStack, Level pLevel, Entity pEntity) {
 		if (pEntity.tickCount % 5 == 0) {
 			if (!(pEntity instanceof Player p && (p.isCreative() || p.isSpectator()))) {
-				pEntity.setSecondsOnFire(5);
+				pEntity.igniteForSeconds(5);
 			}
 			pEntity.hurt(pLevel.damageSources().onFire(), 1);
 			if (pEntity.tickCount % 20 == 0) {
-				if (pEntity instanceof LivingEntity le) {
-					pStack.hurtAndBreak(1, le, (arg0) -> {
+				if (pEntity instanceof LivingEntity le && pLevel instanceof ServerLevel serverLevel) {
+					pStack.hurtAndBreak(1, serverLevel, le, (brokenItem) -> {
 						// Send message and play sound
 						if (le instanceof ServerPlayer player) {
 							player.sendSystemMessage(Component.translatable("item." + this.getRegistryName().getNamespace() + "." + this.getRegistryName().getPath() + ".burnt"));

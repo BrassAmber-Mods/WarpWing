@@ -9,9 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 public class ItemLore extends Item implements IRegistryNameProvider {
 
@@ -30,11 +29,11 @@ public class ItemLore extends Item implements IRegistryNameProvider {
 	}
 	
 	@Override
-	public void appendHoverText(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
 		if(this.hasLore(stack)) {
 			addHoverTextLogic(tooltip, flagIn, this.getRegistryName().getPath(), this.getRegistryName().getNamespace());
 		} else {
-			super.appendHoverText(stack, worldIn, tooltip, flagIn);
+			super.appendHoverText(stack, context, tooltip, flagIn);
 		}
 	}
 	

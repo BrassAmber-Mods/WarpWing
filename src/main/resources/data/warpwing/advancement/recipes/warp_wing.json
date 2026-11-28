@@ -2,7 +2,7 @@
   "parent": "minecraft:recipes/root",
   "rewards": {
     "recipes": [
-      "warpwing:item_warp_wing"
+      "warpwing:recipe_warp_wing"
     ]
   },
   "criteria": {
@@ -11,7 +11,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "forge:feathers"
+            "items": "#c:feathers"
           }
         ]
       }
@@ -21,7 +21,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "forge:ingots/gold"
+            "items": "#c:ingots/gold"
           }
         ]
       }
@@ -31,7 +31,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "forge:ender_pearls"
+            "items": "#c:ender_pearls"
           }
         ]
       }
@@ -41,7 +41,7 @@
     [
       "has_ingot",
       "has_feather",
-	  "has_pearl"
+      "has_pearl"
     ]
   ]
 }

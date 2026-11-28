@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +31,9 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 	
 	@Override
 	public int getMaxDamage(ItemStack stack) {
-		return WarpWingModConfigHolder.CONFIG.wwDurability.get();
+		return WarpWingModConfigHolder.CONFIG_SPEC.isLoaded()
+				? WarpWingModConfigHolder.CONFIG.wwDurability.get()
+				: WarpWingModConfigHolder.CONFIG.wwDurability.getDefault();
 	}
 
 	@Override
@@ -41,7 +42,7 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 	}
 	
 	@Override
-	public int getUseDuration(ItemStack p_77626_1_) {
+	public int getUseDuration(ItemStack p_77626_1_, LivingEntity user) {
 		return WarpWingModConfigHolder.CONFIG.wwUseDuration.get();
 	}
 
@@ -86,7 +87,7 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 		}
 		BlockPos respawnPosition = player.getRespawnPosition();
 		if (respawnPosition == null) {
-				respawnPosition = new BlockPos(respawnDimension.getLevelData().getXSpawn(), respawnDimension.getLevelData().getYSpawn(), respawnDimension.getLevelData().getZSpawn());
+			respawnPosition = respawnDimension.getLevelData().getSpawnPos();
 		}
 		return new Tuple<>(respawnPosition, respawnDimension);
 	}
@@ -105,9 +106,7 @@ public abstract class AbstractItemWarpWing extends ItemLore {
 			ServerLevel respawnDimension = world.getServer().getLevel(player.getRespawnDimension());
 			Tuple<BlockPos, ServerLevel> respawnPosition = this.getRespawnPosition(player, respawnDimension);
 			if (respawnPosition != null) {
-				item.hurtAndBreak(1, user, (p_220038_0_) -> {
-					p_220038_0_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-				});
+				item.hurtAndBreak(1, user, LivingEntity.getSlotForHand(user.getUsedItemHand()));
 				this.performTeleport(player, respawnPosition.getB(), respawnPosition.getA());
 			}
 		} /*else if(world.isClientSide) { 

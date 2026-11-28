@@ -1,17 +1,14 @@
 package de.dertoaster.warpwing.config;
 
-import java.io.File;
 import java.util.List;
 
 import org.apache.commons.lang3.tuple.Pair;
 
-import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-import com.electronwill.nightconfig.core.io.WritingMode;
 import com.google.common.base.Predicates;
 
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
 public class WarpWingModConfigHolder {
 	
@@ -30,7 +27,7 @@ public class WarpWingModConfigHolder {
 		public final ConfigValue<List<? extends String>> wwHotDimensions;
 		public final ConfigValue<List<? extends String>> wwEnderDimensions;
 		
-		public ItemConfig(ForgeConfigSpec.Builder builder) {
+		public ItemConfig(ModConfigSpec.Builder builder) {
 			builder.push("warpwing-item");
 			this.wwUseDuration = builder
 					.comment("Time in ticks it takes to charge up the wing before using it")
@@ -63,18 +60,11 @@ public class WarpWingModConfigHolder {
 	}
 	
 	public static final ItemConfig CONFIG;
-	public static final ForgeConfigSpec CONFIG_SPEC;
+	public static final ModConfigSpec CONFIG_SPEC;
 	static {
-		final Pair<ItemConfig, ForgeConfigSpec> serverSpecPair = new ForgeConfigSpec.Builder().configure(ItemConfig::new);
+		final Pair<ItemConfig, ModConfigSpec> serverSpecPair = new ModConfigSpec.Builder().configure(ItemConfig::new);
 		CONFIG = serverSpecPair.getLeft();
 		CONFIG_SPEC = serverSpecPair.getRight();
-	}
-	
-	public static void loadConfig(ForgeConfigSpec config, String path) {
-		final CommentedFileConfig file = CommentedFileConfig.builder(new File(path)).sync().autosave()
-				.writingMode(WritingMode.REPLACE).build();
-		file.load();
-		config.setConfig(file);
 	}
 	
 }

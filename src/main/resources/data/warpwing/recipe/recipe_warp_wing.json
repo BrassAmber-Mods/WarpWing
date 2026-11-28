@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ggg",
+    "eff",
+    "   "
+  ],
+  "key": {
+    "g": {
+      "tag": "c:ingots/gold"
+    },
+    "e": {
+      "tag": "c:ender_pearls"
+    },
+    "f": {
+      "tag": "c:feathers"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "warpwing:warp_wing"
+  }
+}

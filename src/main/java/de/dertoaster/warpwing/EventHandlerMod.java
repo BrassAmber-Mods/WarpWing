@@ -2,12 +2,11 @@ package de.dertoaster.warpwing;
 
 import de.dertoaster.warpwing.init.WWItems;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = WarpWingMod.MODID, bus = Bus.MOD)
+@EventBusSubscriber(modid = WarpWingMod.MODID)
 public class EventHandlerMod {
 	
 	@SubscribeEvent

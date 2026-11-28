@@ -23,6 +23,9 @@ public class ItemWarpWing extends AbstractItemWarpWing {
 	@Override
 	public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
 		super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
+		if (pLevel.isClientSide) {
+			return;
+		}
 		
 		this.igniteWing(pStack, pLevel, pEntity);
 	}
